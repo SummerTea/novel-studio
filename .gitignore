@@ -85,7 +85,7 @@ poetry.toml
 # Project specific
 config.yaml
 novels/
-docs/
+docs/generated/
 
 # User config directory (installed)
 # ~/.config/novel-studio/config.yaml
