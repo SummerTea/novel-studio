@@ -17,6 +17,11 @@ from pydantic import BaseModel, Field
 from novel_studio.agents.base import AgentResult, BaseAgent
 from novel_studio.core.config import create_llm, get_settings
 from novel_studio.models.character import CharacterState
+from novel_studio.utils.naming import (
+    find_chapter_file,
+    format_draft_filename,
+    get_chapter_title,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,9 +106,6 @@ def parse_character_json(raw: str) -> dict[str, dict]:
             raise CharacterStateParseError(f"角色 {name} 状态无效: {e}") from e
 
     return data
-
-
-DRAFT_FILENAME = "chapter_{chapter_num:04d}_draft.txt"
 
 
 def _create_chapter_agent(
@@ -231,8 +233,8 @@ def _read_previous_chapters(
     start = max(1, chapter_num - full_chapters)
 
     for i in range(start, chapter_num):
-        chapter_path = chapters_dir / f"chapter_{i:04d}.txt"
-        if chapter_path.exists():
+        chapter_path = find_chapter_file(chapters_dir, i)
+        if chapter_path is not None:
             content = chapter_path.read_text(encoding="utf-8")
             contents.append(f"--- 第{i}章 ---\n{content}\n")
 
@@ -343,7 +345,14 @@ class WriterAgent(BaseAgent):
         chapters_dir = project_path / "chapters"
         chapters_dir.mkdir(parents=True, exist_ok=True)
 
-        draft_filename = DRAFT_FILENAME.format(chapter_num=chapter_num)
+        directory_path = project_path / "directory.txt"
+        directory_content = (
+            directory_path.read_text(encoding="utf-8")
+            if directory_path.exists()
+            else ""
+        )
+        title = get_chapter_title(directory_content, chapter_num)
+        draft_filename = format_draft_filename(chapter_num, title)
 
         context = self.build_context(
             project_path=project_path,
@@ -410,9 +419,14 @@ class WriterAgent(BaseAgent):
         Returns:
             Path to the draft file.
         """
-        return (
-            project_path / "chapters" / DRAFT_FILENAME.format(chapter_num=chapter_num)
+        directory_path = project_path / "directory.txt"
+        directory_content = (
+            directory_path.read_text(encoding="utf-8")
+            if directory_path.exists()
+            else ""
         )
+        title = get_chapter_title(directory_content, chapter_num)
+        return project_path / "chapters" / format_draft_filename(chapter_num, title)
 
     def delete_draft(self, project_path: Path, chapter_num: int) -> bool:
         """Delete draft file if exists.
@@ -476,10 +490,15 @@ class AuditorAgent(BaseAgent):
         from novel_studio.utils.prompts import fill_prompt, load_prompt
 
         if chapter_content is None:
+            directory_path = project_path / "directory.txt"
+            directory_content = (
+                directory_path.read_text(encoding="utf-8")
+                if directory_path.exists()
+                else ""
+            )
+            title = get_chapter_title(directory_content, chapter_num)
             draft_path = (
-                project_path
-                / "chapters"
-                / DRAFT_FILENAME.format(chapter_num=chapter_num)
+                project_path / "chapters" / format_draft_filename(chapter_num, title)
             )
             if draft_path.exists():
                 chapter_content = draft_path.read_text(encoding="utf-8")
@@ -721,8 +740,8 @@ class AuditorAgent(BaseAgent):
             start_chapter = max(1, chapter_num - 4)
             contents = []
             for i in range(start_chapter, chapter_num + 1):
-                chapter_path = chapters_dir / f"chapter_{i:04d}.txt"
-                if chapter_path.exists():
+                chapter_path = find_chapter_file(chapters_dir, i)
+                if chapter_path is not None:
                     content = chapter_path.read_text(encoding="utf-8")
                     contents.append(f"--- 第{i}章 ---\n{content}\n")
             chapters_content = "\n".join(contents)
