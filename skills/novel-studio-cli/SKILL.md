@@ -518,7 +518,7 @@ Word count failed: target=2000, actual=500, range=[0, 4000]
 **排查步骤：**
 ```bash
 # 检查 draft 文件内容
-cat <project>/chapters/chapter_XXXX_draft.txt
+cat <project>/chapters/NNNN_章节标题_draft.txt
 
 # 查看生成日志
 # 添加 -v 参数查看详细输出
@@ -628,8 +628,8 @@ cp <project>/state/character_state_0005.json <project>/character_state.json
 ├── global_summary.txt        # 全局摘要（最新）
 ├── metadata.txt              # 元数据
 ├── chapters/
-│   ├── chapter_0001.txt      # 最终章节
-│   ├── chapter_0002.txt
+│   ├── 0001_废物最后的尊严.txt    # 最终章节（章节号_标题.txt）
+│   ├── 0002_退婚之辱.txt
 │   └── ...
 ├── state/
 │   ├── character_state_0001.json  # 角色状态快照
@@ -638,6 +638,18 @@ cp <project>/state/character_state_0005.json <project>/character_state.json
 └── reports/
     └── consistency_0001-0010.txt  # 一致性检查报告
 ```
+
+### 章节文件命名
+
+**格式**：`NNNN_章节标题.txt`
+
+- `NNNN`：四位章节号，如 `0001`、`0010`、`0100`
+- `章节标题`：从 `directory.txt` 中提取的章节名称，特殊字符替换为下划线
+- Draft 文件：`NNNN_章节标题_draft.txt`
+
+**示例**：
+- 最终文件：`0001_废物最后的尊严.txt`
+- Draft 文件：`0001_废物最后的尊严_draft.txt`
 
 ---
 

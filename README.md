@@ -150,8 +150,10 @@ novel-studio models
 | create | `<project>/progress.json`, `<project>/chapters/` |
 | architecture | `<project>/architecture.txt` |
 | blueprint | `<project>/directory.txt` |
-| generate | `<project>/chapters/chapter_XXXX.txt`, `<project>/state/` |
+| generate | `<project>/chapters/NNNN_章节名称.txt`, `<project>/state/` |
 | check | `<project>/reports/consistency_XXXX-XXXX.txt` |
+
+**章节文件命名格式**：`0001_废物最后的尊严.txt`（四位章节号_章节标题.txt）
 
 ## 断点续传
 

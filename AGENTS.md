@@ -76,7 +76,8 @@ novel_studio/
 │   └── project.py          # 项目状态、扫描、初始化
 ├── utils/                  # 工具函数
 │   ├── prompts.py          # Prompt 模板加载
-│   └── validation.py       # 参数验证 (Pydantic)
+│   ├── validation.py       # 参数验证 (Pydantic)
+│   └── naming.py           # 章节文件命名工具
 └── prompts/                # Prompt 模板文件
 
 tests/
