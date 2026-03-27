@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from novel_studio.core.config import create_llm
+from novel_studio.utils.naming import find_chapter_file
 
 logger = logging.getLogger(__name__)
 
@@ -131,8 +132,8 @@ class ConsistencyChecker:
 
         contents = []
         for i in range(start_chapter, end_chapter + 1):
-            chapter_path = chapters_dir / f"chapter_{i:04d}.txt"
-            if chapter_path.exists():
+            chapter_path = find_chapter_file(chapters_dir, i)
+            if chapter_path is not None:
                 content = chapter_path.read_text(encoding="utf-8")
                 contents.append(f"--- 第{i}章 ---\n{content}\n")
 
