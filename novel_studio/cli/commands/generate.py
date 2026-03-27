@@ -12,6 +12,11 @@ from novel_studio.cli.utils import (
     create_progress_bar,
 )
 from novel_studio.core.project import get_project_status, ProjectStatus
+from novel_studio.utils.naming import (
+    format_chapter_filename,
+    get_chapter_title,
+    find_chapter_file,
+)
 
 
 @click.command()
@@ -212,8 +217,17 @@ def generate(
             if verbose:
                 actual_words = result.metadata.get("actual_words", 0)
                 attempts = result.metadata.get("attempts", 1)
+                directory_path = project_path / "directory.txt"
+                directory_content = (
+                    directory_path.read_text(encoding="utf-8")
+                    if directory_path.exists()
+                    else ""
+                )
+                title = get_chapter_title(directory_content, chapter_num)
                 chapter_file = (
-                    project_path / "chapters" / f"chapter_{chapter_num:04d}.txt"
+                    project_path
+                    / "chapters"
+                    / format_chapter_filename(chapter_num, title)
                 )
                 print_info(
                     f"  第 {chapter_num} 章完成: {actual_words} 字, {attempts} 次尝试"
@@ -255,7 +269,7 @@ def generate(
     chapters_dir = project_path / "chapters"
     print_info(f"输出目录: {chapters_dir}")
     for i in range(start, end_chapter + 1):
-        chapter_file = chapters_dir / f"chapter_{i:04d}.txt"
-        if chapter_file.exists():
-            word_count = len(chapter_file.read_text(encoding="utf-8"))
-            print_info(f"  - {chapter_file.name}: {word_count} 字")
+        found_file = find_chapter_file(chapters_dir, i)
+        if found_file is not None:
+            word_count = len(found_file.read_text(encoding="utf-8"))
+            print_info(f"  - {found_file.name}: {word_count} 字")
