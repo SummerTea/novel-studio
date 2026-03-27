@@ -454,13 +454,46 @@ title = get_chapter_title(directory_content, chapter_num)
 return project_path / "chapters" / format_draft_filename(chapter_num, title)
 ```
 
-- [ ] **Step 6: 运行测试**
+- [ ] **Step 6: 修改 AuditorAgent.check_quality 方法**
+
+将第 479-483 行：
+```python
+draft_path = (
+    project_path
+    / "chapters"
+    / DRAFT_FILENAME.format(chapter_num=chapter_num)
+)
+```
+
+改为：
+```python
+directory_path = project_path / "directory.txt"
+directory_content = directory_path.read_text(encoding="utf-8") if directory_path.exists() else ""
+title = get_chapter_title(directory_content, chapter_num)
+draft_path = project_path / "chapters" / format_draft_filename(chapter_num, title)
+```
+
+- [ ] **Step 7: 修改 AuditorAgent.batch_finalize 方法**
+
+将第 724 行：
+```python
+chapter_path = chapters_dir / f"chapter_{i:04d}.txt"
+if chapter_path.exists():
+```
+
+改为：
+```python
+chapter_path = find_chapter_file(chapters_dir, i)
+if chapter_path is not None:
+```
+
+- [ ] **Step 8: 运行测试**
 
 ```bash
 poetry run pytest tests/test_agents/test_chapter.py -v
 ```
 
-- [ ] **Step 7: 提交**
+- [ ] **Step 9: 提交**
 
 ```bash
 git add novel_studio/agents/chapter.py
