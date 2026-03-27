@@ -66,11 +66,14 @@ def test_write_chapter_file(tmp_path: Path):
     chapters_dir = tmp_path / "chapters"
     chapters_dir.mkdir()
 
+    directory_path = tmp_path / "directory.txt"
+    directory_path.write_text("## 第5章 - 测试章节\n", encoding="utf-8")
+
     orchestrator = ChapterOrchestrator()
     result_path = orchestrator.write_chapter_file(tmp_path, 5, "这是第5章的内容")
 
     assert result_path.exists()
-    assert result_path.name == "chapter_0005.txt"
+    assert result_path.name == "0005_测试章节.txt"
     assert "这是第5章的内容" in result_path.read_text(encoding="utf-8")
 
 
