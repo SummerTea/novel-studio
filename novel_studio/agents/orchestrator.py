@@ -10,6 +10,7 @@ from novel_studio.agents.base import AgentResult
 from novel_studio.agents.chapter import AuditorAgent, WriterAgent
 from novel_studio.core.config import get_settings
 from novel_studio.core.project import init_state_directory
+from novel_studio.utils.naming import format_chapter_filename, get_chapter_title
 
 logger = logging.getLogger(__name__)
 
@@ -248,7 +249,14 @@ class ChapterOrchestrator:
         chapters_dir = project_path / "chapters"
         chapters_dir.mkdir(parents=True, exist_ok=True)
 
-        chapter_path = chapters_dir / f"chapter_{chapter_num:04d}.txt"
+        directory_path = project_path / "directory.txt"
+        directory_content = (
+            directory_path.read_text(encoding="utf-8")
+            if directory_path.exists()
+            else ""
+        )
+        title = get_chapter_title(directory_content, chapter_num)
+        chapter_path = chapters_dir / format_chapter_filename(chapter_num, title)
         chapter_path.write_text(content, encoding="utf-8")
         logger.info(f"Wrote chapter {chapter_num} to {chapter_path}")
 
