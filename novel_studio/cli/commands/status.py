@@ -59,7 +59,13 @@ def status(project: str) -> None:
         )
 
         chapters_count = (
-            len(list(chapters_dir.glob("chapter_*.txt")))
+            len(
+                [
+                    f
+                    for f in chapters_dir.glob("*_*.txt")
+                    if not f.name.endswith("_draft.txt")
+                ]
+            )
             if chapters_dir.exists()
             else 0
         )
